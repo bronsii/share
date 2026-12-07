@@ -165,23 +165,25 @@ a { color: inherit; text-decoration: none; }
 .admin-empty span { font-size: 11px; }
 .admin-transfer-list { display: grid; gap: 13px; }
 .admin-transfer { overflow: visible; border: 1px solid #eadfd6; border-radius: 17px; color: var(--ink); background: #fff; box-shadow: 0 12px 32px rgba(87, 55, 36, 0.1); }
-.admin-transfer-head, .admin-transfer-foot { padding: 15px 18px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-.admin-status { display: inline-flex; padding: 4px 7px; border-radius: 99px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; }
+.admin-transfer-head, .admin-transfer-foot { padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.admin-transfer-head > div { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.admin-transfer-foot { flex-wrap: wrap; }
+.admin-status { display: inline-flex; padding: 5px 9px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; }
 .admin-status.is-active { color: #236b43; background: #dff5e8; }
 .admin-status.is-expired { color: #963d24; background: #ffe6d9; }
 .admin-status.is-incomplete { color: #785f16; background: #fff2c7; }
-.admin-created { margin-left: 9px; color: #918276; font-size: 10px; }
-.admin-transfer-head > strong { flex: 0 0 auto; font-size: 13px; }
+.admin-created { color: #918276; font-size: 0.8rem; line-height: 1.6; }
+.admin-transfer-head > strong { flex: 0 0 auto; font-size: 0.9rem; }
 .admin-files { border-block: 1px solid #eadfd6; background: #fffaf5; }
-.admin-file { min-height: 44px; padding: 8px 18px; display: grid; grid-template-columns: 23px minmax(0,1fr) auto; align-items: center; gap: 7px; border-bottom: 1px solid #f0e8e1; }
+.admin-file { min-height: 56px; padding: 12px 22px; display: grid; grid-template-columns: 23px minmax(0,1fr) auto; align-items: center; gap: 9px; border-bottom: 1px solid #f0e8e1; }
 .admin-file:last-child { border-bottom: 0; }
 .admin-file svg { color: var(--violet); }
-.admin-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
-.admin-file small { color: #93877e; font-size: 10px; white-space: nowrap; }
-.admin-file-empty { display: flex; color: #93877e; font-size: 10px; }
-.admin-transfer-info { display: grid; gap: 7px; }
-.admin-transfer-info > span { display: inline-flex; align-items: center; gap: 6px; color: #887a70; font-size: 10px; }
-.admin-transfer-stats { display: inline-grid !important; grid-template-columns: max-content max-content; align-items: center; gap: 12px; color: #4c4139 !important; font-weight: 650; }
+.admin-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.86rem; }
+.admin-file small { color: #93877e; font-size: 0.8rem; white-space: nowrap; }
+.admin-file-empty { display: flex; color: #93877e; font-size: 0.8rem; }
+.admin-transfer-info { display: grid; min-width: 0; gap: 10px; }
+.admin-transfer-info > span { display: inline-flex; align-items: center; gap: 8px; color: #887a70; font-size: 0.8rem; line-height: 1.6; }
+.admin-transfer-stats { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px 16px !important; color: #4c4139 !important; font-weight: 650; }
 .admin-view-count, .admin-download-origin { display: inline-grid; grid-template-columns: 14px max-content; align-items: center; gap: 6px; white-space: nowrap; }
 .admin-view-count svg, .admin-download-origin svg { flex: 0 0 auto; }
 .admin-download-origin { position: relative; cursor: help; border-bottom: 1px dotted #b99b83; }
@@ -201,7 +203,7 @@ a { color: inherit; text-decoration: none; }
   color: #fffaf5;
   background: #342d27;
   box-shadow: 0 8px 20px rgba(52, 45, 39, 0.22);
-  font-size: 9.5px;
+  font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.4;
   white-space: pre-line;
@@ -211,9 +213,9 @@ a { color: inherit; text-decoration: none; }
   transition: opacity 120ms ease, transform 120ms ease;
 }
 .admin-download-origin[data-tooltip]:hover::after, .admin-download-origin[data-tooltip]:focus-visible::after { opacity: 1; transform: translateY(0); }
-.admin-transfer-foot button { min-height: 35px; padding: 0 11px; display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 9px; color: #9c2630; background: #ffeaeb; font-size: 10px; font-weight: 700; cursor: pointer; }
+.admin-transfer-foot button { min-height: 48px; padding: 12px 18px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 11px; color: #9c2630; background: #ffeaeb; font-size: 0.8rem; font-weight: 700; line-height: 1.5; cursor: pointer; }
 .admin-transfer-foot button:disabled { opacity: 0.55; cursor: wait; }
-.admin-transfer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-transfer-actions { display: flex; flex-wrap: wrap; margin-left: auto; gap: 16px; }
 .admin-transfer-foot .admin-extend { color: #854407; background: #fff0dd; }
 
 .hero-grid {
@@ -768,7 +770,7 @@ a { color: inherit; text-decoration: none; }
   .admin-topline { align-items: flex-start; flex-wrap: wrap; gap: 16px; }
   .admin-transfer-head, .admin-transfer-foot { align-items: flex-start; }
   .admin-transfer-foot { flex-direction: column; }
-  .admin-transfer-actions { width: 100%; }
+  .admin-transfer-actions { width: 100%; margin-left: 0; }
   .admin-transfer-foot button { width: 100%; justify-content: center; }
 }
 
