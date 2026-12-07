@@ -22,7 +22,7 @@ const termsCopy = {
       },
       service: {
         title: "Leistungsumfang",
-        body: "Du kannst ohne Registrierung bis zu 20 Dateien mit insgesamt höchstens 5 GB für 1, 3 oder 7 Tage bereitstellen. Die Laufzeit beginnt mit dem Start des Uploads. Unvollständige Uploads werden nach zwei Stunden ohne Dateiaktivität automatisch bereinigt und können danach nicht fortgesetzt werden. Dateien, Dateinamen und eine optionale Notiz werden im Browser verschlüsselt. Mit dem Ablauf endet der Zugriff; eine regelmäßige Löschroutine entfernt die verschlüsselten Daten kurz danach. Sendebude bietet keine Wiederherstellung an und ist kein dauerhafter Speicher- oder Sicherungsdienst; bewahre deine Originaldateien selbst auf.",
+        body: "Du kannst ohne Registrierung bis zu 20 Dateien mit insgesamt höchstens 5 GB für 1, 3 oder 7 Tage bereitstellen. Die Laufzeit beginnt mit dem Start des Uploads. Unvollständige Uploads werden nach zwei Stunden ohne Dateiaktivität automatisch bereinigt und können danach nicht fortgesetzt werden. Dateien, Dateinamen und eine optionale Notiz werden im Browser verschlüsselt. Mit dem Ablauf endet der Zugriff. Verschlüsselte Daten und Betriebsdaten bleiben noch fünf Tage in der privaten Verwaltung und werden danach regelmäßig endgültig bereinigt. Während dieser Frist kann die Verwaltung die Freigabe um drei Tage verlängern. Sendebude ist kein dauerhafter Speicher- oder Sicherungsdienst; bewahre deine Originaldateien selbst auf.",
       },
       responsibility: {
         title: "Deine Verantwortung und erforderliche Rechte",
@@ -42,7 +42,7 @@ const termsCopy = {
       },
       link: {
         title: "Freigabelink und Verschlüsselung",
-        body: "Der vollständige Freigabelink enthält hinter dem Zeichen # den Entschlüsselungsschlüssel. Jeder mit diesem vollständigen Link kann die Dateien bis zum Ablauf abrufen. Behandle ihn deshalb wie ein Geheimnis und teile ihn nur mit den vorgesehenen Empfängern. Beim Upload und Download wird der Schlüssel nicht an den Anwendungsserver übertragen oder dort gespeichert. Sendebude bietet keine Wiederherstellung verlorener Schlüssel oder abgelaufener Dateien an.",
+        body: "Der vollständige Freigabelink enthält hinter dem Zeichen # den Entschlüsselungsschlüssel. Jeder mit diesem vollständigen Link kann die Dateien bis zum Ablauf abrufen. Behandle ihn deshalb wie ein Geheimnis und teile ihn nur mit den vorgesehenen Empfängern. Beim Upload und Download wird der Schlüssel nicht an den Anwendungsserver übertragen oder dort gespeichert. Verlorene Schlüssel können nicht wiederhergestellt werden. Abgelaufene Freigaben kann die Verwaltung innerhalb von fünf Tagen erneut freigeben; danach werden sie endgültig bereinigt.",
       },
       moderation: {
         title: "Prüfung, Beschränkung und Löschung",
@@ -106,7 +106,7 @@ const termsCopy = {
       },
       service: {
         title: "Service scope",
-        body: "Without registering, you can provide up to 20 files with a combined size of no more than 5 GB for 1, 3 or 7 days. The lifetime begins when the upload starts. Incomplete uploads are cleaned up automatically after two hours without file activity and cannot then be resumed. Files, file names and an optional note are encrypted in the browser. Access ends on expiry; a recurring cleanup removes the encrypted data shortly afterwards. Sendebude does not provide recovery and is not a permanent storage or backup service; you must retain your original files.",
+        body: "Without registering, you can provide up to 20 files with a combined size of no more than 5 GB for 1, 3 or 7 days. The lifetime begins when the upload starts. Incomplete uploads are cleaned up automatically after two hours without file activity and cannot then be resumed. Files, file names and an optional note are encrypted in the browser. Access ends on expiry. Encrypted data and operational data remain in private administration for five more days and are then permanently removed by recurring cleanup. During this period, administrators can extend the share for three days. Sendebude is not a permanent storage or backup service; you must retain your original files.",
       },
       responsibility: {
         title: "Your responsibility and required rights",
@@ -126,7 +126,7 @@ const termsCopy = {
       },
       link: {
         title: "Share link and encryption",
-        body: "The complete share link contains the decryption key after the # character. Anyone with the complete link can access the files until expiry. Treat it as a secret and share it only with the intended recipients. During uploads and downloads, the key is neither sent to nor stored by the application server. Sendebude does not provide recovery for lost keys or expired files.",
+        body: "The complete share link contains the decryption key after the # character. Anyone with the complete link can access the files until expiry. Treat it as a secret and share it only with the intended recipients. During uploads and downloads, the key is neither sent to nor stored by the application server. Lost keys cannot be recovered. Administrators can reactivate expired shares within five days; after that, they are permanently cleaned up.",
       },
       moderation: {
         title: "Review, restriction and removal",

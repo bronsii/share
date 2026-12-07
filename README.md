@@ -2,6 +2,8 @@
 
 Registrierungsfreier Dateiaustausch mit clientseitiger Ende-zu-Ende-Verschlüsselung, fortsetzbaren Uploads und automatischem Ablauf.
 
+In der privaten Verwaltung lassen sich Freigaben um drei Tage verlängern. Bei aktiven Freigaben zählt das bisherige Ablaufdatum, bei abgelaufenen der Zeitpunkt der Verlängerung. Der vollständige Freigabelink bleibt dabei unverändert. Abgelaufene Freigaben bleiben mit ihren verschlüsselten Dateien und Betriebsdaten fünf Tage in der Verwaltung; Downloads bleiben bis zu einer Verlängerung gesperrt. Erst nach dieser Frist entfernt die regelmäßige Bereinigung den gesamten Ordner. Manuelles Löschen bleibt sofort wirksam. Die Verlängerung prüft das zuletzt angezeigte Ablaufdatum, damit doppelte oder veraltete Anfragen nicht versehentlich mehrfach verlängern.
+
 - [Sendebude ausprobieren](https://sendebude.de)
 - [Quellcode auf GitHub](https://github.com/bronsii/share)
 - [Nutzungsbedingungen](https://sendebude.de/nutzungsbedingungen)

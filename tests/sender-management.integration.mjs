@@ -14,7 +14,7 @@ test("Only the independent sender token permits explicit same-origin deletion; e
   const token = randomBytes(32).toString("base64url");
   const hash = createHash("sha256").update(token).digest("hex");
   async function create(managementTokenHash) {
-    const response = await send("/api/uploads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ files: [{ plaintextSize: 1, size: 17 }], days: 1, encryption: { version: 1, metadata: "A".repeat(40) }, terms: { accepted: true, version: "2026-08-16", language: "de" }, ...(managementTokenHash !== undefined ? { managementTokenHash } : {}) }) });
+    const response = await send("/api/uploads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ files: [{ plaintextSize: 1, size: 17 }], days: 1, encryption: { version: 1, metadata: "A".repeat(40) }, terms: { accepted: true, version: "2026-12-07", language: "de" }, ...(managementTokenHash !== undefined ? { managementTokenHash } : {}) }) });
     return response;
   }
   assert.equal((await create("not-a-hash")).status, 400);

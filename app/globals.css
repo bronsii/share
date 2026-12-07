@@ -213,6 +213,8 @@ a { color: inherit; text-decoration: none; }
 .admin-download-origin[data-tooltip]:hover::after, .admin-download-origin[data-tooltip]:focus-visible::after { opacity: 1; transform: translateY(0); }
 .admin-transfer-foot button { min-height: 35px; padding: 0 11px; display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 9px; color: #9c2630; background: #ffeaeb; font-size: 10px; font-weight: 700; cursor: pointer; }
 .admin-transfer-foot button:disabled { opacity: 0.55; cursor: wait; }
+.admin-transfer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-transfer-foot .admin-extend { color: #854407; background: #fff0dd; }
 
 .hero-grid {
   position: relative;
@@ -766,6 +768,7 @@ a { color: inherit; text-decoration: none; }
   .admin-topline { align-items: flex-start; flex-wrap: wrap; gap: 16px; }
   .admin-transfer-head, .admin-transfer-foot { align-items: flex-start; }
   .admin-transfer-foot { flex-direction: column; }
+  .admin-transfer-actions { width: 100%; }
   .admin-transfer-foot button { width: 100%; justify-content: center; }
 }
 

@@ -7,7 +7,7 @@ import { pipeline } from "node:stream/promises";
 import path from "node:path";
 import { GCM_TAG_SIZE } from "@/lib/e2e-crypto";
 import { sanitizeFileName } from "@/lib/file-name.mjs";
-import { cleanupTransfersAtRoot, INCOMPLETE_UPLOAD_MAX_IDLE_MS } from "@/lib/storage-cleanup.mjs";
+import { cleanupTransfersAtRoot, EXPIRED_TRANSFER_RETENTION_MS, INCOMPLETE_UPLOAD_MAX_IDLE_MS } from "@/lib/storage-cleanup.mjs";
 import { readStorageSummary } from "@/lib/operations-storage.mjs";
 import { readCleanupSummary } from "@/lib/operations-state.mjs";
 import { ACCESS_LOCATION_KEY_PATTERN, type AccessLocationKey } from "@/lib/access-location-key";
@@ -71,14 +71,15 @@ const STORAGE_RESERVATION_PATTERN = /^[a-f0-9]{32}$/;
 const STORAGE_RESERVATION_MAX_IDLE_MS = INCOMPLETE_UPLOAD_MAX_IDLE_MS;
 const MAX_DOWNLOAD_LOCATION_BUCKETS = 128;
 
-const transferStatUpdates = new Map<string, Promise<boolean>>();
 const globalStorageState = globalThis as typeof globalThis & {
+  shareManifestQueues?: Map<string, Promise<void>>;
   shareStorageCapacityQueue?: Promise<void>;
   shareUploadFileQueues?: Map<string, Promise<void>>;
   shareUploadFinalizationQueues?: Map<string, Promise<void>>;
   shareStorageReservationQueues?: Map<string, Promise<void>>;
 };
 globalStorageState.shareStorageCapacityQueue ??= Promise.resolve();
+globalStorageState.shareManifestQueues ??= new Map();
 globalStorageState.shareUploadFileQueues ??= new Map();
 globalStorageState.shareUploadFinalizationQueues ??= new Map();
 globalStorageState.shareStorageReservationQueues ??= new Map();
@@ -555,8 +556,7 @@ export async function incrementTransferStat(
   const idMatch = TRANSFER_ID_PATTERN.exec(id);
   if (!idMatch) return false;
   const folderName = idMatch[1];
-  const previousUpdate = transferStatUpdates.get(id) ?? Promise.resolve(true);
-  const currentUpdate = previousUpdate.catch(() => false).then(async () => {
+  return withKeyedStorageLock(globalStorageState.shareManifestQueues!, folderName, async () => {
     try {
       const finalManifestPath = manifestPath(folderName);
       const manifest = JSON.parse(await readFile(finalManifestPath, "utf8")) as TransferManifest;
@@ -597,10 +597,34 @@ export async function incrementTransferStat(
       return false;
     }
   });
-  transferStatUpdates.set(id, currentUpdate);
-  const updated = await currentUpdate;
-  if (transferStatUpdates.get(id) === currentUpdate) transferStatUpdates.delete(id);
-  return updated;
+}
+
+export async function extendTransferForAdmin(folderName: string, expectedExpiresAt: string) {
+  const finalManifestPath = manifestPath(folderName);
+  return withKeyedStorageLock(globalStorageState.shareManifestQueues!, folderName, async () => {
+    let manifest: TransferManifest;
+    try {
+      manifest = JSON.parse(await readFile(finalManifestPath, "utf8")) as TransferManifest;
+    } catch (error) {
+      if (isMissingPathError(error)) return { status: 404 as const };
+      throw error;
+    }
+    const expiresAt = Date.parse(manifest.expiresAt);
+    const now = Date.now();
+    if (!Number.isFinite(expiresAt) || expiresAt + EXPIRED_TRANSFER_RETENTION_MS <= now) {
+      return { status: 410 as const };
+    }
+    if (manifest.expiresAt !== expectedExpiresAt) return { status: 409 as const };
+    manifest.expiresAt = new Date(Math.max(now, expiresAt) + 3 * 24 * 60 * 60 * 1000).toISOString();
+    const temporaryPath = `${finalManifestPath}.${crypto.randomUUID()}.tmp`;
+    try {
+      await writeFile(temporaryPath, JSON.stringify(manifest, null, 2), { encoding: "utf8", flag: "wx", mode: 0o600 });
+      await rename(temporaryPath, finalManifestPath);
+    } finally {
+      await rm(temporaryPath, { force: true }).catch(() => undefined);
+    }
+    return { status: 200 as const, expiresAt: manifest.expiresAt };
+  });
 }
 
 export async function removeTransferFolder(folderName: string) {

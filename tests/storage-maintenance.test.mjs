@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { sanitizeFileName } from "../lib/file-name.mjs";
-import { cleanupTransfersAtRoot, INCOMPLETE_UPLOAD_MAX_IDLE_MS } from "../lib/storage-cleanup.mjs";
+import { cleanupTransfersAtRoot, EXPIRED_TRANSFER_RETENTION_MS, INCOMPLETE_UPLOAD_MAX_IDLE_MS } from "../lib/storage-cleanup.mjs";
 import { orderRecoveryFiles, validUploadRecovery } from "../lib/upload-recovery.mjs";
 
 const folders = {
@@ -30,7 +30,7 @@ async function createFixture(now) {
     await mkdir(path.join(sharedRoot, folderName), { mode: 0o700 });
   }
   await writeFile(path.join(sharedRoot, folders.expired, "manifest.json"), JSON.stringify({
-    expiresAt: new Date(now - 1).toISOString(),
+    expiresAt: new Date(now - EXPIRED_TRANSFER_RETENTION_MS).toISOString(),
   }));
   await writeFile(path.join(sharedRoot, folders.active, "manifest.json"), JSON.stringify({
     expiresAt: new Date(now + 60_000).toISOString(),
@@ -96,6 +96,18 @@ test("Cleanup-Trockenlauf verändert nichts", async (context) => {
   const result = await cleanupTransfersAtRoot({ sharedRoot, dryRun: true, now });
   assert.deepEqual(result, { expired: 1, incomplete: 1 });
   for (const folderName of Object.values(folders)) assert.equal(await exists(path.join(sharedRoot, folderName)), true);
+});
+
+test("Abgelaufene Freigaben bleiben exakt fünf Tage erhalten", async (context) => {
+  const now = Date.now();
+  const { sharedRoot } = await createFixture(now);
+  context.after(async () => (await import("node:fs/promises")).rm(sharedRoot, { recursive: true, force: true }));
+  const manifest = path.join(sharedRoot, folders.expired, "manifest.json");
+  await writeFile(manifest, JSON.stringify({ expiresAt: new Date(now - EXPIRED_TRANSFER_RETENTION_MS + 1).toISOString() }));
+  assert.equal((await cleanupTransfersAtRoot({ sharedRoot, now })).expired, 0);
+  assert.equal(await exists(manifest), true);
+  assert.equal((await cleanupTransfersAtRoot({ sharedRoot, now: now + 1 })).expired, 1);
+  assert.equal(await exists(manifest), false);
 });
 
 test("Cleanup entfernt nur abgelaufene und alte unvollständige Uploads samt Reservierung", async (context) => {

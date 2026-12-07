@@ -38,7 +38,7 @@ test("Upload-Routen blockieren fremde Ursprünge vor jedem Seiteneffekt", { time
     files: [{ plaintextSize: 1, size: 17 }],
     days: 1,
     encryption: { version: 1, metadata: "A".repeat(40) },
-    terms: { accepted: true, version: "2026-08-16", language: "de" },
+    terms: { accepted: true, version: "2026-12-07", language: "de" },
   });
 
   const blockedCreation = await send("/api/uploads", {
@@ -99,7 +99,7 @@ test("Upload-Routen blockieren fremde Ursprünge vor jedem Seiteneffekt", { time
   assert.ok(transferFolder, "Erstellte Upload-Sitzung muss gespeichert sein");
   const storedSession = JSON.parse(await readFile(path.join(sharedRoot, transferFolder.name, "upload.json"), "utf8"));
   assert.deepEqual(storedSession.termsAcceptance, {
-    version: "2026-08-16",
+    version: "2026-12-07",
     language: "de",
     acceptedAt: storedSession.createdAt,
   });
@@ -126,7 +126,7 @@ test("Upload-Routen blockieren fremde Ursprünge vor jedem Seiteneffekt", { time
   const invalidTerms = [
     undefined,
     { accepted: true, version: "veraltet", language: "de" },
-    { accepted: true, version: "2026-08-16", language: "fr" },
+    { accepted: true, version: "2026-12-07", language: "fr" },
   ];
   for (const terms of invalidTerms) {
     const response = await send("/api/uploads", {

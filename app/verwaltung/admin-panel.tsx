@@ -145,6 +145,8 @@ export function AdminPanel() {
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [deleting, setDeleting] = useState("");
+  const [extending, setExtending] = useState("");
+  const [notice, setNotice] = useState("");
   const codeInput = useRef<HTMLInputElement | null>(null);
 
   const focusCodeInput = useCallback(() => {
@@ -253,10 +255,41 @@ export function AdminPanel() {
     }
   }
 
+  async function extendTransfer(transfer: AdminTransfer) {
+    setExtending(transfer.folderName);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/transfers/${encodeURIComponent(transfer.folderName)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expiresAt: transfer.expiresAt }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (response.status === 401) {
+        setAuthenticated(false);
+        setTransfers([]);
+        setOperations(null);
+        return;
+      }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Verlängern fehlgeschlagen.");
+      setTransfers((current) => current.map((item) => item.folderName === transfer.folderName
+        ? { ...item, expiresAt: data.expiresAt, status: "active" } : item));
+      setNotice(`Freigabe verlängert bis ${formatDate(data.expiresAt)}.`);
+    } catch (error) {
+      setError(error instanceof Error && error.name !== "TimeoutError" ? error.message
+        : "Verlängern oder Verbindung fehlgeschlagen. Bitte aktualisieren, um den aktuellen Stand zu prüfen.");
+    } finally {
+      setExtending("");
+    }
+  }
+
   async function deleteTransfer(transfer: AdminTransfer) {
     const label = transfer.files.length === 1 ? transfer.files[0].name : `${transfer.files.length} Dateien`;
     if (!window.confirm(`„${label}“ wirklich endgültig löschen?`)) return;
     setDeleting(transfer.folderName);
+    setNotice("");
     setError("");
     try {
       const response = await fetch(`/api/admin/transfers/${encodeURIComponent(transfer.folderName)}`, { method: "DELETE", signal: AbortSignal.timeout(15_000) });
@@ -323,12 +356,13 @@ export function AdminPanel() {
           <p>{transfers.length} Freigaben · {formatBytes(totalSize)} belegt</p>
         </div>
         <div className="admin-actions">
-          <button type="button" onClick={() => void refresh()} disabled={refreshing || busy || Boolean(deleting)} aria-label="Liste und Betriebsstatus aktualisieren"><RefreshCw className={refreshing ? "admin-spin" : undefined} size={17} /></button>
-          <button type="button" onClick={() => void logout()} disabled={busy || refreshing || Boolean(deleting)} aria-label="Abmelden"><LogOut size={17} /></button>
+          <button type="button" onClick={() => void refresh()} disabled={refreshing || busy || Boolean(deleting) || Boolean(extending)} aria-label="Liste und Betriebsstatus aktualisieren"><RefreshCw className={refreshing ? "admin-spin" : undefined} size={17} /></button>
+          <button type="button" onClick={() => void logout()} disabled={busy || refreshing || Boolean(deleting) || Boolean(extending)} aria-label="Abmelden"><LogOut size={17} /></button>
         </div>
       </div>
       {error && <p className="admin-error" role="alert">{error}</p>}
       <OperationsCard operations={operations} />
+      {notice && <p role="status">{notice}</p>}
       {transfers.length === 0 ? (
         <div className="admin-empty"><File size={24} /><strong>Der Speicher ist leer.</strong><span>Es sind keine Uploads vorhanden.</span></div>
       ) : (
@@ -377,11 +411,17 @@ export function AdminPanel() {
                         <span>Downloads: {transfer.downloadCount}</span>
                       </span>
                     </span>}
-                    <span><Clock3 size={14} />{transfer.expiresAt ? `gültig bis ${formatDate(transfer.expiresAt)}` : "kein Ablaufdatum"}</span>
+                    <span><Clock3 size={14} />{transfer.expiresAt ? `${transfer.status === "expired" ? "abgelaufen am" : "gültig bis"} ${formatDate(transfer.expiresAt)}` : "kein Ablaufdatum"}</span>
+                    {transfer.status === "expired" && transfer.expiresAt && <span>Endgültige Bereinigung ab {formatDate(new Date(Date.parse(transfer.expiresAt) + 5 * 24 * 60 * 60 * 1000).toISOString())}</span>}
                   </div>
-                  <button type="button" onClick={() => void deleteTransfer(transfer)} disabled={Boolean(deleting) || refreshing || busy}>
+                  <div className="admin-transfer-actions">
+                  {transfer.id && transfer.expiresAt && <button className="admin-extend" type="button" onClick={() => void extendTransfer(transfer)} disabled={Boolean(extending) || Boolean(deleting) || refreshing || busy}>
+                    <Clock3 size={16} />{extending === transfer.folderName ? "Verlängere …" : "Um 3 Tage verlängern"}
+                  </button>}
+                  <button type="button" onClick={() => void deleteTransfer(transfer)} disabled={Boolean(extending) || Boolean(deleting) || refreshing || busy}>
                     <Trash2 size={16} />{deleting === transfer.folderName ? "Lösche …" : "Freigabe löschen"}
                   </button>
+                  </div>
                 </div>
               </article>
             );

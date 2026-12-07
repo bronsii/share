@@ -1,4 +1,4 @@
-import { deleteTransfer, getStoredFile, getTransfer, incrementTransferStat } from "@/lib/storage";
+import { getStoredFile, getTransfer, incrementTransferStat } from "@/lib/storage";
 import { lookupAccessLocation } from "@/lib/access-location";
 import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
@@ -47,8 +47,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const manifest = await getTransfer(id);
   if (!manifest) return new Response("Übertragung nicht gefunden.", { status: 404 });
   if (new Date(manifest.expiresAt).getTime() <= Date.now()) {
-    await deleteTransfer(manifest).catch(() => undefined);
-    return new Response("Dieser Link ist abgelaufen.", { status: 410 });
+    return new Response("Dieser Link ist abgelaufen.", { status: 410, headers: { "Cache-Control": "no-store" } });
   }
   const file = manifest.files.find((item) => item.id === fileId);
   if (!file) return new Response("Datei nicht gefunden.", { status: 404 });
